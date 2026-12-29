@@ -124,6 +124,15 @@ internal class QuantilesTest {
     }
 
     @Test
+    fun testLinearInterpolationAcrossExtremeValues() {
+        val max = Double.MAX_VALUE
+        val data = doubleArrayOf(-max, max)
+        assertEquals(0.0, data.quantile(0.5, QuantileMethod.LINEAR))
+        assertEquals(-0.5, data.quantile(0.25, QuantileMethod.LINEAR) / max, tol)
+        assertEquals(0.5, data.quantile(0.75, QuantileMethod.LINEAR) / max, tol)
+    }
+
+    @Test
     fun testQuantileLinearKnownValues() {
         // HF7: h = (n-1)*q + 1, linear interpolation
         // numpy: np.quantile([2,4,6,8,10], q, method='linear')
@@ -208,6 +217,15 @@ internal class QuantilesTest {
     }
 
     @Test
+    fun testQuantileAverageOfExtremePairs() {
+        for (method in listOf(QuantileMethod.MIDPOINT, QuantileMethod.AVERAGED_INVERTED_CDF)) {
+            for (x in listOf(Double.MAX_VALUE, -Double.MAX_VALUE, Double.MIN_VALUE)) {
+                assertEquals(x, doubleArrayOf(x, x).quantile(0.5, method))
+            }
+        }
+    }
+
+    @Test
     fun testQuantileMidpointKnownValues() {
         // h = (n-1)*q + 1, result = (x_(floor) + x_(ceil)) / 2
         // numpy: np.quantile([2,4,6,8,10], q, method='midpoint')
@@ -224,15 +242,6 @@ internal class QuantilesTest {
     // ── Basic: larger dataset for interpolation-heavy methods ───────────────────
 
     private val data10 = doubleArrayOf(1.0, 3.0, 5.0, 7.0, 9.0, 11.0, 13.0, 15.0, 17.0, 19.0)
-
-    @Test
-    fun testQuantileAverageOfExtremePairs() {
-        for (method in listOf(QuantileMethod.MIDPOINT, QuantileMethod.AVERAGED_INVERTED_CDF)) {
-            for (x in listOf(Double.MAX_VALUE, -Double.MAX_VALUE, Double.MIN_VALUE)) {
-                assertEquals(x, doubleArrayOf(x, x).quantile(0.5, method))
-            }
-        }
-    }
 
     @Test
     fun testQuantileLinearLargerDataKnownValues() {

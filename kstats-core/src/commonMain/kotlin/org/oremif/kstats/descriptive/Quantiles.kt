@@ -360,7 +360,11 @@ private fun linearInterpolate(
 
     val loVal = selectElement(work, idx, useIntroSelect)
     val hiVal = findNextElement(work, idx, useIntroSelect)
-    return loVal + g * (hiVal - loVal)
+    val span = hiVal - loVal
+    if (span.isInfinite() && loVal.isFinite() && hiVal.isFinite()) {
+        return (1.0 - g) * loVal + g * hiVal
+    }
+    return loVal + g * span
 }
 
 private fun selectElement(work: DoubleArray, idx: Int, useIntroSelect: Boolean): Double {
