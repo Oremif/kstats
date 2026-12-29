@@ -373,8 +373,14 @@ private fun medianInPlace(work: DoubleArray): Double {
         for (i in 1 until mid) {
             if (work[i].compareTo(left) > 0) left = work[i]
         }
-        (left + work[mid]) / 2.0
+        midpoint(left, work[mid])
     }
+}
+
+internal fun midpoint(a: Double, b: Double): Double {
+    val sum = a + b
+    // Halving first avoids overflow but can lose subnormal values.
+    return if (sum.isInfinite()) a / 2.0 + b / 2.0 else sum / 2.0
 }
 
 // ── mode ────────────────────────────────────────────────────────────────────

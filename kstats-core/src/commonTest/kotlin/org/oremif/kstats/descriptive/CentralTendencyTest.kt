@@ -46,6 +46,13 @@ class CentralTendencyTest {
     }
 
     @Test
+    fun testMedianOfExtremePairs() {
+        for (x in listOf(Double.MAX_VALUE, -Double.MAX_VALUE, Double.MIN_VALUE)) {
+            assertEquals(x, doubleArrayOf(x, x).median())
+        }
+    }
+
+    @Test
     fun testMedianEven() {
         assertEquals(2.5, listOf(1.0, 2.0, 3.0, 4.0).median(), 1e-10)
     }

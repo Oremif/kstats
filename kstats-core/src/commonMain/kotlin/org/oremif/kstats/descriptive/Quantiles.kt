@@ -312,7 +312,7 @@ private fun computeQuantile(
             if (isDiscontinuity) {
                 val lo = selectElement(work, idx, useIntroSelect)
                 val hi = findNextElement(work, idx, useIntroSelect)
-                (lo + hi) / 2.0
+                midpoint(lo, hi)
             } else {
                 selectElement(work, idx, useIntroSelect)
             }
@@ -335,7 +335,7 @@ private fun computeQuantile(
             } else {
                 val loVal = selectElement(work, lo, useIntroSelect)
                 val hiVal = findNextElement(work, lo, useIntroSelect)
-                (loVal + hiVal) / 2.0
+                midpoint(loVal, hiVal)
             }
         }
     }
@@ -360,7 +360,11 @@ private fun linearInterpolate(
 
     val loVal = selectElement(work, idx, useIntroSelect)
     val hiVal = findNextElement(work, idx, useIntroSelect)
-    return loVal + g * (hiVal - loVal)
+    val span = hiVal - loVal
+    if (span.isInfinite() && loVal.isFinite() && hiVal.isFinite()) {
+        return (1.0 - g) * loVal + g * hiVal
+    }
+    return loVal + g * span
 }
 
 private fun selectElement(work: DoubleArray, idx: Int, useIntroSelect: Boolean): Double {
