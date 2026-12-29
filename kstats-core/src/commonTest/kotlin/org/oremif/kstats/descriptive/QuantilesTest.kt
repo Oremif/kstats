@@ -226,6 +226,15 @@ internal class QuantilesTest {
     private val data10 = doubleArrayOf(1.0, 3.0, 5.0, 7.0, 9.0, 11.0, 13.0, 15.0, 17.0, 19.0)
 
     @Test
+    fun testQuantileAverageOfExtremePairs() {
+        for (method in listOf(QuantileMethod.MIDPOINT, QuantileMethod.AVERAGED_INVERTED_CDF)) {
+            for (x in listOf(Double.MAX_VALUE, -Double.MAX_VALUE, Double.MIN_VALUE)) {
+                assertEquals(x, doubleArrayOf(x, x).quantile(0.5, method))
+            }
+        }
+    }
+
+    @Test
     fun testQuantileLinearLargerDataKnownValues() {
         // numpy: np.quantile([1,3,...,19], q, method='linear')
         assertEquals(1.9, data10.quantile(0.05, QuantileMethod.LINEAR), tol)
