@@ -65,6 +65,16 @@ class GeometricDistributionTest : DiscreteDistributionPropertyTests() {
     }
 
     @Test
+    fun testQuantileIntIsInverseOfCdf() {
+        for (probability in listOf(0.01, 0.1, 0.3, 0.5, 0.9)) {
+            val d = GeometricDistribution(probability)
+            for (k in 0..10) {
+                assertEquals(k, d.quantileInt(d.cdf(k)), "probability=$probability, k=$k")
+            }
+        }
+    }
+
+    @Test
     fun testCdfSfAtIntMaxValue() {
         val d = GeometricDistribution(0.3)
         assertEquals(1.0, d.cdf(Int.MAX_VALUE), 1e-15)

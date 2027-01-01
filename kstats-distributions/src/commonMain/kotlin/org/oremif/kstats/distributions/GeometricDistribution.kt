@@ -91,7 +91,13 @@ public class GeometricDistribution(public val probability: Double) : DiscreteDis
         if (p !in 0.0..1.0) throw InvalidParameterException("p must be in [0, 1], got $p")
         if (p == 0.0) return 0
         if (p == 1.0) return Int.MAX_VALUE
-        return ceil(ln(1.0 - p) / ln(q) - 1.0).toInt().coerceAtLeast(0)
+        val k = ceil(ln(1.0 - p) / ln(q) - 1.0).toInt().coerceAtLeast(0)
+        // Rounding in the logarithms can move k by one when p is equal or very close to a CDF value
+        return when {
+            k > 0 && cdf(k - 1) >= p -> k - 1
+            cdf(k) < p -> k + 1
+            else -> k
+        }
     }
 
     /** The mean (expected number of failures before the first success). */
